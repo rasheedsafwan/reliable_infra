@@ -17,6 +17,10 @@ jobs:
     defaults:
       run:
         working-directory: envs/prod
+        
+    # FIX: This injects the secret into every step inside this job
+    env:
+      TF_VAR_db_password: ${{ secrets.DB_PASSWORD }}
 
     steps:
       - uses: actions/checkout@v4
@@ -42,7 +46,6 @@ jobs:
 
       - name: Terraform Plan
         run: terraform plan -out=tfplan
-        # If someone else's apply is running, this waits for the DynamoDB lock automatically.
 
       - name: Terraform Apply
         if: github.ref == 'refs/heads/main' && github.event_name == 'push'
