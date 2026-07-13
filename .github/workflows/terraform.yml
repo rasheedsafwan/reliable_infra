@@ -12,15 +12,15 @@ permissions:
   id-token: write   # required for OIDC
 
 jobs:
-  terraform:
+  plan:
+    name: "Terraform Plan"
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: envs/prod
-        
-    # FIX: This injects the secret into every step inside this job
     env:
       TF_VAR_db_password: ${{ secrets.DB_PASSWORD }}
+      TF_VAR_unique_suffix: "rEliabilityPillar123"
 
     steps:
       - uses: actions/checkout@v4
@@ -32,7 +32,7 @@ jobs:
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}   # OIDC
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
           aws-region: us-east-1
 
       - name: Terraform Format Check
@@ -47,6 +47,53 @@ jobs:
       - name: Terraform Plan
         run: terraform plan -out=tfplan
 
+      # Save the plan file so the apply job can fetch it
+      - name: Upload Plan Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: tfplan
+          path: envs/prod/tfplan
+          retention-days: 1
+
+  apply:
+    name: "Terraform Apply"
+    needs: plan
+    # ONLY run on push to main
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    
+    # CRITICAL: This activates the manual approval button in GitHub
+    environment: production
+    
+    defaults:
+      run:
+        working-directory: envs/prod
+    env:
+      TF_VAR_db_password: ${{ secrets.DB_PASSWORD }}
+      TF_VAR_unique_suffix: "rEliabilityPillar123"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.6.6"
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: us-east-1
+
+      - name: Terraform Init
+        run: terraform init
+
+      # Fetch the plan file saved by the plan job
+      - name: Download Plan Artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: tfplan
+          path: envs/prod
+
       - name: Terraform Apply
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
         run: terraform apply -auto-approve tfplan
