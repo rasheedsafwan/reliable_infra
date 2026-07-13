@@ -15,7 +15,7 @@ data "aws_ami" "amazon_linux" {
 
 resource "aws_launch_template" "app" {
   name_prefix   = "reliable-infra-"
-  image_id = data.aws_ami.amazon_linux.id
+  image_id      = data.aws_ami.amazon_linux.id
   instance_type = var.instance_type
 
   vpc_security_group_ids = [var.ec2_sg_id]
@@ -48,18 +48,18 @@ resource "aws_launch_template" "app" {
 
   tag_specifications {
     resource_type = "instance"
-    tags = { Name = "reliable-infra-app" }
+    tags          = { Name = "reliable-infra-app" }
   }
 }
 
 resource "aws_autoscaling_group" "app" {
-  name                = "reliable-infra-asg"
-  desired_capacity    = 2
-  min_size            = 2
-  max_size            = 4
-  vpc_zone_identifier = var.private_subnet_ids
-  target_group_arns   = [var.target_group_arn]
-  health_check_type   = "ELB"
+  name                      = "reliable-infra-asg"
+  desired_capacity          = 2
+  min_size                  = 2
+  max_size                  = 4
+  vpc_zone_identifier       = var.private_subnet_ids
+  target_group_arns         = [var.target_group_arn]
+  health_check_type         = "ELB"
   health_check_grace_period = 300
 
   launch_template {

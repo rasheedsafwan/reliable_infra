@@ -1,6 +1,6 @@
 resource "aws_efs_file_system" "this" {
   encrypted = true
-  tags = { Name = "reliable-infra-efs" }
+  tags      = { Name = "reliable-infra-efs" }
 }
 
 resource "aws_efs_mount_target" "this" {

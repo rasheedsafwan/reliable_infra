@@ -15,11 +15,11 @@ module "efs" {
 }
 
 module "rds" {
-  source              = "../../modules/rds"
-  private_subnet_ids  = module.network.private_subnet_ids
-  db_username         = var.db_username
-  db_password         = var.db_password
-  rds_sg_id           = module.security.rds_sg_id
+  source             = "../../modules/rds"
+  private_subnet_ids = module.network.private_subnet_ids
+  db_username        = var.db_username
+  db_password        = var.db_password
+  rds_sg_id          = module.security.rds_sg_id
 }
 
 module "alb" {
@@ -30,12 +30,12 @@ module "alb" {
 }
 
 module "asg" {
-  source                 = "../../modules/asg"
-  ec2_sg_id              = module.security.ec2_sg_id
-  instance_profile_name  = module.security.instance_profile_name
-  efs_id                 = module.efs.id
-  private_subnet_ids     = module.network.private_subnet_ids
-  target_group_arn       = module.alb.target_group_arn
+  source                = "../../modules/asg"
+  ec2_sg_id             = module.security.ec2_sg_id
+  instance_profile_name = module.security.instance_profile_name
+  efs_id                = module.efs.id
+  private_subnet_ids    = module.network.private_subnet_ids
+  target_group_arn      = module.alb.target_group_arn
 }
 
 module "dns" {

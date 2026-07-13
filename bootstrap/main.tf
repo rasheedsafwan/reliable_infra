@@ -1,58 +1,58 @@
 terraform {
-    required_version = ">= 1.6.0"
-    required_providers {
-        aws = {
-            source  = "hashicorp/aws"
-            version = ">= 5.0.0"
-        }
+  required_version = ">= 1.6.0"
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = ">= 5.0.0"
     }
+  }
 }
 
 provider "aws" {
-        region = "us-east-1"
+  region = "us-east-1"
 }
 
-resource "aws_s3_bucket" "tf_state"{
-    bucket = "reliable-infra-tf-state-bucket"
+resource "aws_s3_bucket" "tf_state" {
+  bucket = "reliable-infra-tf-state-bucket"
 
-    lifecycle {
-        prevent_destroy = false #true for production, false for testing
-    }
+  lifecycle {
+    prevent_destroy = false #true for production, false for testing
+  }
 }
 
 resource "aws_s3_bucket_versioning" "tf_state" {
-    bucket = aws_s3_bucket.tf_state.id
-    versioning_configuration {
-        status = "Enabled"
-    }
+  bucket = aws_s3_bucket.tf_state.id
+  versioning_configuration {
+    status = "Enabled"
+  }
 }
 
 resource "aws_s3_bucket_server_side_encryption_configuration" "tf_state" {
-    bucket = aws_s3_bucket.tf_state.id
-    rule {
-        apply_server_side_encryption_by_default {
-            sse_algorithm = "AES256"
-        }
+  bucket = aws_s3_bucket.tf_state.id
+  rule {
+    apply_server_side_encryption_by_default {
+      sse_algorithm = "AES256"
     }
+  }
 }
 
 resource "aws_s3_bucket_public_access_block" "tf_state" {
-    bucket = aws_s3_bucket.tf_state.id
-    block_public_acls       = true
-    block_public_policy     = true
-    ignore_public_acls      = true
-    restrict_public_buckets = true
+  bucket                  = aws_s3_bucket.tf_state.id
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
 }
 
 resource "aws_dynamodb_table" "tf_lock" {
-    name         = "reliable-infra-tf-lock"
-    billing_mode = "PAY_PER_REQUEST"
-    hash_key     = "LockID"
+  name         = "reliable-infra-tf-lock"
+  billing_mode = "PAY_PER_REQUEST"
+  hash_key     = "LockID"
 
-    attribute {
-        name = "LockID"
-        type = "S"
-    }
+  attribute {
+    name = "LockID"
+    type = "S"
+  }
 }
 
 resource "aws_iam_openid_connect_provider" "github" {
