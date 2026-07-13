@@ -96,7 +96,7 @@ Real issues hit while building this, kept here for reference:
 
 4. **Pipeline IAM Block: AccessDenied on Role Creation**
    - **Issue:** The OpenID Connect (OIDC) AWS role assumed by the GitHub Actions runner does not have broad enough administrative permissions to instantiate cross-account IAM profiles or security roles required by modules like EC2.
-   - **Fix:** Log into the AWS Console ➔ Navigate to IAM Roles ➔ Locate the reliable-infra-github-actions role, and attach the missing managed policy (e.g., IAMFullAccess or a tailored inline policy covering iam:*).
+   - **Fix:** Log into the AWS Console ➔ Navigate to IAM Roles ➔ Locate the reliable-infra-github-actions role, and attach the missing managed policy.
 
 5. **Infrastructure Teardown: S3 Bucket**
    - **Issue:** The state bucket has S3 object versioning enabled. Terraform cannot delete an S3 bucket that contains historical state copies or lingering delete markers.
