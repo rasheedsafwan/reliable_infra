@@ -4,7 +4,7 @@
 
 The application was originally a single-server deployment with no fault tolerance: any EC2 or database failure meant downtime and loss of access to data. This project rebuilds it following the **Reliability Pillar of the AWS Well-Architected Framework** — auto-healing EC2 instances across two Availability Zones, a Multi-AZ database with automatic failover, shared storage, and DNS-level health checks — with every change reviewed and applied through CI, and state safely locked so no two applies can collide.
 
-<img width="691" height="671" alt="reliable-infra drawio" src="https://github.com/user-attachments/assets/61a71117-2017-4848-ad3d-0f0fec7356fe" />
+<img width="691" height="671" alt="reliable-infra drawio (1)" src="https://github.com/user-attachments/assets/39cd0d64-8e83-4c05-844d-f4ec8ab6184f" />
 
 ## Architecture overview
 
